@@ -103,3 +103,42 @@ class EndToEndTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PcapTests(unittest.TestCase):
+    @staticmethod
+    def _pkt(ts, src, dst, proto, sport, dport, flags=0, payload=0):
+        import socket, struct
+        if proto == 6:
+            l4 = struct.pack("!HHIIBBHHH", sport, dport, 0, 0, 5 << 4, flags, 1000, 0, 0) + b"x" * payload
+        elif proto == 17:
+            l4 = struct.pack("!HHHH", sport, dport, 8 + payload, 0) + b"x" * payload
+        else:
+            l4 = struct.pack("!BBHI", sport, dport, 0, 0) + b"x" * payload
+        ip = struct.pack("!BBHHHBBH4s4s", 0x45, 0, 20 + len(l4), 0, 0, 64, proto, 0, socket.inet_aton(src), socket.inet_aton(dst)) + l4
+        frame = b"\x00" * 12 + b"\x08\x00" + ip
+        return struct.pack("<IIII", int(ts), int((ts % 1) * 1e6), len(frame), len(frame)) + frame
+
+    def test_pcap_converter_builds_flows(self):
+        from ddosdetect.pcap_flows import convert
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "a.pcap"
+            import struct as st
+            header = st.pack("<IHHiIII", 0xA1B2C3D4, 2, 4, 0, 0, 65535, 1)
+            pk = [self._pkt(T0, "10.0.0.2", "10.0.0.1", 6, 40000, 1883, 0x02),
+                  self._pkt(T0 + 0.01, "10.0.0.1", "10.0.0.2", 6, 1883, 40000, 0x12),
+                  self._pkt(T0 + 0.02, "10.0.0.2", "10.0.0.1", 6, 40000, 1883, 0x10, 50),
+                  self._pkt(T0 + 1, "192.168.50.20", "10.0.0.1", 6, 5555, 1883, 0x02),
+                  self._pkt(T0 + 2, "192.168.50.20", "10.0.0.1", 17, 4444, 9999, 0, 100),
+                  self._pkt(T0 + 3, "192.168.50.20", "10.0.0.1", 1, 8, 0, 0, 56)]
+            p.write_bytes(header + b"".join(pk))
+            stats = convert(p, Path(d) / "conn.log")
+            self.assertEqual(stats["flows"], 4)
+            recs = [json.loads(l) for l in (Path(d) / "conn.log").read_text().splitlines()]
+            hand = [r for r in recs if r["id.orig_h"] == "10.0.0.2"][0]
+            self.assertEqual((hand["orig_pkts"], hand["resp_pkts"], hand["service"]), (2, 1, "mqtt"))
+            self.assertIn("S", hand["history"]); self.assertIn("h", hand["history"])
+            half = [r for r in recs if r["id.orig_p"] == 5555][0]
+            self.assertEqual(half["history"], "S")                      # unanswered SYN
+            rows = featurize_records(recs)
+            self.assertEqual(len(rows), 4)
