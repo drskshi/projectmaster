@@ -1,0 +1,17 @@
+{
+  "_note": "Paths are relative to this file. Train and val sessions must be benign. For attack sessions give the ground-truth attack windows (epoch seconds from your capture notes) and the attacker IPs.",
+  "sessions": [
+    {"id": "benign_s1", "path": "data/benign/session_01/conn.log", "role": "train", "attack": "benign"},
+    {"id": "benign_s2", "path": "data/benign/session_02/conn.log", "role": "train", "attack": "benign"},
+    {"id": "benign_val", "path": "data/benign/session_03/conn.log", "role": "val", "attack": "benign"},
+    {"id": "test_benign", "path": "data/test/benign_04/conn.log", "role": "test", "attack": "benign"},
+    {"id": "test_syn", "path": "data/test/syn_01/conn.log", "role": "test", "attack": "syn",
+     "windows": [[1700000120, 1700000180]], "attacker_ips": ["192.168.50.20"]},
+    {"id": "test_udp", "path": "data/test/udp_01/conn.log", "role": "test", "attack": "udp",
+     "windows": [[1700000120, 1700000180]], "attacker_ips": ["192.168.50.20"]},
+    {"id": "test_icmp", "path": "data/test/icmp_01/conn.log", "role": "test", "attack": "icmp",
+     "windows": [[1700000120, 1700000180]], "attacker_ips": ["192.168.50.20"]},
+    {"id": "test_http", "path": "data/test/http_01/conn.log", "role": "test", "attack": "http",
+     "windows": [[1700000120, 1700000180]], "attacker_ips": ["192.168.50.20"]}
+  ]
+}

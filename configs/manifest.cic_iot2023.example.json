@@ -1,0 +1,8 @@
+{
+  "_note": "Public-dataset run. Report these results separately from testbed results.",
+  "sessions": [
+    {"id": "cic_train", "path": "data/cic/part_train.csv", "format": "cic_csv", "role": "train"},
+    {"id": "cic_val", "path": "data/cic/part_val.csv", "format": "cic_csv", "role": "val"},
+    {"id": "cic_test", "path": "data/cic/part_test.csv", "format": "cic_csv", "role": "test"}
+  ]
+}

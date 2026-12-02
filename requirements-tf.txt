@@ -1,0 +1,2 @@
+# optional, only for `python -m ddosdetect export-tflite`
+tensorflow>=2.13

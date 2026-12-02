@@ -1,0 +1,25 @@
+{
+  "_note": "Approximate mapping of CIC-IoT2023 CSV columns onto the common feature schema. Check every column name against the header of the file you downloaded and edit if needed. Features with null are not available in this dataset; use --features to select a common subset for cross-dataset runs.",
+  "label_column": "label",
+  "labels": {
+    "benign": "benign",
+    "ddos-syn_flood": "syn",
+    "ddos-udp_flood": "udp",
+    "ddos-icmp_flood": "icmp",
+    "ddos-http_flood": "http"
+  },
+  "features": {
+    "packets_per_second": {"col": "Rate"},
+    "bytes_per_second": {"ratio": ["Tot sum", "flow_duration"], "floor": 0.001},
+    "mean_packet_bytes": {"col": "AVG"},
+    "flow_duration_ms": {"col": "flow_duration", "scale": 1000},
+    "syn_ratio": {"col": "syn_flag_number"},
+    "udp_ratio": {"col": "UDP"},
+    "icmp_ratio": {"col": "ICMP"},
+    "http_ratio": {"max": ["HTTP", "HTTPS"]},
+    "inter_arrival_ms": {"col": "IAT"},
+    "up_down_ratio": {"ratio": ["Srate", "Drate"], "floor": 1.0},
+    "active_hosts": null,
+    "mqtt_modbus_ratio": null
+  }
+}
