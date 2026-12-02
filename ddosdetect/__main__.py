@@ -26,6 +26,11 @@ def cmd_convert(a):
     print(f"wrote {len(rows)} flows to {a.output}")
 
 
+def cmd_pcap(a):
+    from .pcap_flows import convert
+    print(json.dumps(convert(a.input, a.output, a.idle)))
+
+
 def cmd_check(a):
     data = load_manifest(a.manifest, a.window)
     for role, flows in data.items():
@@ -106,6 +111,8 @@ def build():
     s = sub.add_parser("convert", help="Zeek conn.log -> feature CSV"); s.add_argument("--input", required=True)
     s.add_argument("--output", required=True); s.add_argument("--label", default="benign"); s.add_argument("--window", type=float, default=10.0)
     s.set_defaults(fn=cmd_convert)
+    s = sub.add_parser("pcap2flows", help="pcap -> Zeek-style conn.log without Zeek"); s.add_argument("--input", required=True)
+    s.add_argument("--output", required=True); s.add_argument("--idle", type=float, default=60.0); s.set_defaults(fn=cmd_pcap)
     s = sub.add_parser("check", help="load a manifest and print row counts and attack windows"); common(s, False); s.set_defaults(fn=cmd_check)
     s = sub.add_parser("train", help="benign-only training and threshold calibration"); common(s)
     s.add_argument("--model", required=True); s.add_argument("--seed", type=int, default=42); s.set_defaults(fn=cmd_train)
